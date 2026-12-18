@@ -1,0 +1,163 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* Mock rows shaped like EMWS1.VarClus_TRAIN (inputs of the Reg / Neural nodes) */
+4          data work.mock;
+5            input Age_Zscore CountrySpain EstimatedSal_Zscore GenderFemale HasCreditCardNo IsActiveMemberNo NumOfProducts Churned $;
+6            datalines;
+17         ;
+18         run;
+
+NOTE: The data set WORK.MOCK has 10 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+19
+20         data work.scored;
+21           set work.mock;
+22         *************************************;
+23         *** begin scoring code for regression;
+24         *************************************;
+25
+26         length _WARN_ $4;
+27         label _WARN_ = 'Warnings' ;
+28
+29         length I_Churned $ 3;
+30         label I_Churned = 'Into: Churned' ;
+31         *** Target Values;
+32         array REGDRF [2] $3 _temporary_ ('YES' 'NO' );
+33         label U_Churned = 'Unnormalized Into: Churned' ;
+34         format U_Churned $3.;
+35         length U_Churned $ 3;
+36         *** Unnormalized target values;
+37         array REGDRU[2] $ 3 _temporary_ ('Yes'  'No ' );
+38
+39         drop _DM_BAD;
+40         _DM_BAD=0;
+41
+42         *** Check Age_Zscore for missing values ;
+43         if missing( Age_Zscore ) then do;
+44            substr(_warn_,1,1) = 'M';
+45            _DM_BAD = 1;
+46         end;
+47
+48         *** Check CountrySpain for missing values ;
+49         if missing( CountrySpain ) then do;
+50            substr(_warn_,1,1) = 'M';
+51            _DM_BAD = 1;
+52         end;
+53
+54         *** Check GenderFemale for missing values ;
+55         if missing( GenderFemale ) then do;
+56            substr(_warn_,1,1) = 'M';
+57            _DM_BAD = 1;
+58         end;
+59
+60         *** Check HasCreditCardNo for missing values ;
+61         if missing( HasCreditCardNo ) then do;
+62            substr(_warn_,1,1) = 'M';
+63            _DM_BAD = 1;
+64         end;
+65
+66         *** Check IsActiveMemberNo for missing values ;
+67         if missing( IsActiveMemberNo ) then do;
+68            substr(_warn_,1,1) = 'M';
+69            _DM_BAD = 1;
+70         end;
+71
+72         *** Check NumOfProducts for missing values ;
+73         if missing( NumOfProducts ) then do;
+74            substr(_warn_,1,1) = 'M';
+75            _DM_BAD = 1;
+76         end;
+77         *** If missing inputs, use averages;
+78         if _DM_BAD > 0 then do;
+79            _P0 = 0.2036039383;
+80            _P1 = 0.7963960617;
+81            goto REGDR1;
+82         end;
+83
+84         *** Compute Linear Predictor;
+85         drop _TEMP;
+86         drop _LP0 ;
+87         _LP0 = 0;
+88
+89         ***  Effect: Age_Zscore ;
+90         _TEMP = Age_Zscore ;
+91         _LP0 = _LP0 + (    0.74608369582511 * _TEMP);
+92
+93         ***  Effect: CountrySpain ;
+94         _TEMP = CountrySpain ;
+95         _LP0 = _LP0 + (   -0.36655340411469 * _TEMP);
+96
+97         ***  Effect: GenderFemale ;
+98         _TEMP = GenderFemale ;
+99         _LP0 = _LP0 + (    0.56235596441551 * _TEMP);
+100
+101        ***  Effect: HasCreditCardNo ;
+102        _TEMP = HasCreditCardNo ;
+103        _LP0 = _LP0 + (    0.03214192975153 * _TEMP);
+104
+105        ***  Effect: IsActiveMemberNo ;
+106        _TEMP = IsActiveMemberNo ;
+107        _LP0 = _LP0 + (    1.06702140809826 * _TEMP);
+108
+109        ***  Effect: NumOfProducts ;
+110        _TEMP = NumOfProducts ;
+111        _LP0 = _LP0 + (   -0.15150717576933 * _TEMP);
+112
+113        *** Naive Posterior Probabilities;
+114        drop _MAXP _IY _P0 _P1;
+115        drop _LPMAX;
+116        _LPMAX= 0;
+117        _LP0 =    -2.05891115802926 + _LP0;
+118        if _LPMAX < _LP0 then _LPMAX = _LP0;
+119        _LP0 = exp(_LP0 - _LPMAX);
+120        _LPMAX = exp(-_LPMAX);
+121        _P1 = 1 / (_LPMAX + _LP0);
+122        _P0 = _LP0 * _P1;
+123        _P1 = _LPMAX * _P1;
+124
+125        REGDR1:
+126
+127
+128        *** Posterior Probabilities and Predicted Level;
+129        label P_ChurnedYes = 'Predicted: Churned=Yes' ;
+130        label P_ChurnedNo = 'Predicted: Churned=No' ;
+131        P_ChurnedYes = _P0;
+132        _MAXP = _P0;
+133        _IY = 1;
+134        P_ChurnedNo = _P1;
+135        if (_P1 >  _MAXP + 1E-8) then do;
+136           _MAXP = _P1;
+137           _IY = 2;
+138        end;
+139        I_Churned = REGDRF[_IY];
+140        U_Churned = REGDRU[_IY];
+141
+142        *************************************;
+143        ***** end scoring code for regression;
+144        *************************************;
+145
+146        run;
+
+NOTE: There were 10 observations read from the data set WORK.MOCK.
+NOTE: The data set WORK.SCORED has 10 observations and 13 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+147
+148        proc print data=work.scored noobs;
+149          var Churned Age_Zscore P_ChurnedYes P_ChurnedNo I_Churned;
+150        run;
+
+NOTE: There were 10 observations read from the data set WORK.SCORED.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
