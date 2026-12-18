@@ -1,0 +1,16 @@
+                                                   The Jenner System               05:39 Friday, December 18, 2026     1
+
+                                             Age_     P_Churned    P_Churned      I_
+                                 Churned    Zscore       Yes           No       Churned
+
+                                   NO         0.42     0.46901      0.53099       NO
+                                   YES       -1.10     0.03102      0.96898       NO
+                                   YES        1.35     0.68153      0.31847       YES
+                                   NO        -0.25     0.75941      0.24059       YES
+                                   NO         0.05     0.05131      0.94869       NO
+                                   YES        2.10     0.21358      0.78642       NO
+                                   NO        -0.80     0.04767      0.95233       NO
+                                   YES        0.60     0.99499      0.00501       YES
+                                   NO          .       0.20360      0.79640       NO
+                                   NO        -1.50     0.04196      0.95804       NO
+

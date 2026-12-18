@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_neural_score",
+  "source_file": "Workspaces/EMWS1/Neural/SCORECODE.sas",
+  "source_blob_sha": "30b0d70cf41c42544b3212a6a8d36a61c16e6491",
+  "source_commit": "12ff6d6e565b85d089a827b8332cc23bd03e602b",
+  "notes": "Enterprise Miner generated scoring code, included verbatim inside a DATA step reading 10 mock rows shaped like the node's inputs; mock data and a PROC PRINT wrapper added, no logic edits."
+}

@@ -1,0 +1,267 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* Mock rows shaped like EMWS1.VarClus_TRAIN (inputs of the Reg / Neural nodes) */
+4          data work.mock;
+5            input Age_Zscore CountrySpain EstimatedSal_Zscore GenderFemale HasCreditCardNo IsActiveMemberNo NumOfProducts Churned $;
+6            datalines;
+17         ;
+18         run;
+
+NOTE: The data set WORK.MOCK has 10 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+19
+20         data work.scored;
+21           set work.mock;
+22         ***********************************;
+23         *** Begin Scoring Code for Neural;
+24         ***********************************;
+25         DROP _DM_BAD _EPS _NOCL_ _MAX_ _MAXP_ _SUM_ _NTRIALS;
+26          _DM_BAD = 0;
+27          _NOCL_ = .;
+28          _MAX_ = .;
+29          _MAXP_ = .;
+30          _SUM_ = .;
+31          _NTRIALS = .;
+32          _EPS =                1E-10;
+33         LENGTH _WARN_ $4
+34               I_Churned  $ 3
+35               U_Churned  $ 3
+36         ;
+37               label S_Age_Zscore = 'Standard: Age_Zscore' ;
+38
+39               label S_CountrySpain = 'Standard: CountrySpain' ;
+40
+41               label S_EstimatedSal_Zscore = 'Standard: EstimatedSal_Zscore' ;
+42
+43               label S_GenderFemale = 'Standard: GenderFemale' ;
+44
+45               label S_HasCreditCardNo = 'Standard: HasCreditCardNo' ;
+46
+47               label S_IsActiveMemberNo = 'Standard: IsActiveMemberNo' ;
+48
+49               label S_NumOfProducts = 'Standard: NumOfProducts' ;
+50
+51               label H11 = 'Hidden: H1=1' ;
+52
+53               label H12 = 'Hidden: H1=2' ;
+54
+55               label H13 = 'Hidden: H1=3' ;
+56
+57               label H14 = 'Hidden: H1=4' ;
+58
+59               label H15 = 'Hidden: H1=5' ;
+60
+61               label H16 = 'Hidden: H1=6' ;
+62
+63               label H17 = 'Hidden: H1=7' ;
+64
+65               label H18 = 'Hidden: H1=8' ;
+66
+67               label I_Churned = 'Into: Churned' ;
+68
+69               label U_Churned = 'Unnormalized Into: Churned' ;
+70
+71               label P_ChurnedYes = 'Predicted: Churned=Yes' ;
+72
+73               label P_ChurnedNo = 'Predicted: Churned=No' ;
+74
+75               label  _WARN_ = "Warnings";
+76
+77         *** *************************;
+78         *** Checking missing input Interval
+79         *** *************************;
+80
+81         IF NMISS(
+82            Age_Zscore ,
+83            CountrySpain ,
+84            EstimatedSal_Zscore ,
+85            GenderFemale ,
+86            HasCreditCardNo ,
+87            IsActiveMemberNo ,
+88            NumOfProducts   ) THEN DO;
+89            SUBSTR(_WARN_, 1, 1) = 'M';
+90
+91            _DM_BAD = 1;
+92         END;
+93         *** *************************;
+94         *** Writing the Node intvl ;
+95         *** *************************;
+96         IF _DM_BAD EQ 0 THEN DO;
+97            S_Age_Zscore  =    -0.00063789817181 +     1.00173859197331 * Age_Zscore ;
+98            S_CountrySpain  =    -0.57994201539318 +     2.30393200653986 *
+99                 CountrySpain ;
+100           S_EstimatedSal_Zscore  =     -0.0034650897459 +     0.99846517787452 *
+101                EstimatedSal_Zscore ;
+102           S_GenderFemale  =    -0.91524475798131 +      2.0076456936485 *
+103                GenderFemale ;
+104           S_HasCreditCardNo  =    -0.63758078782364 +     2.20571811108914 *
+105                HasCreditCardNo ;
+106           S_IsActiveMemberNo  =     -0.9646770645575 +     2.00110082408981 *
+107                IsActiveMemberNo ;
+108           S_NumOfProducts  =    -2.63256254497297 +     1.72020929589579 *
+109                NumOfProducts ;
+110        END;
+111        ELSE DO;
+112           IF MISSING( Age_Zscore ) THEN S_Age_Zscore  = . ;
+113           ELSE S_Age_Zscore  =    -0.00063789817181 +     1.00173859197331 *
+114                Age_Zscore ;
+115           IF MISSING( CountrySpain ) THEN S_CountrySpain  = . ;
+116           ELSE S_CountrySpain  =    -0.57994201539318 +     2.30393200653986 *
+117                CountrySpain ;
+118           IF MISSING( EstimatedSal_Zscore ) THEN S_EstimatedSal_Zscore  = . ;
+119           ELSE S_EstimatedSal_Zscore
+120                  =     -0.0034650897459 +     0.99846517787452 * EstimatedSal_Zscore
+121                 ;
+122           IF MISSING( GenderFemale ) THEN S_GenderFemale  = . ;
+123           ELSE S_GenderFemale  =    -0.91524475798131 +      2.0076456936485 *
+124                GenderFemale ;
+125           IF MISSING( HasCreditCardNo ) THEN S_HasCreditCardNo  = . ;
+126           ELSE S_HasCreditCardNo  =    -0.63758078782364 +     2.20571811108914 *
+127                HasCreditCardNo ;
+128           IF MISSING( IsActiveMemberNo ) THEN S_IsActiveMemberNo  = . ;
+129           ELSE S_IsActiveMemberNo  =     -0.9646770645575 +     2.00110082408981 *
+130                IsActiveMemberNo ;
+131           IF MISSING( NumOfProducts ) THEN S_NumOfProducts  = . ;
+132           ELSE S_NumOfProducts  =    -2.63256254497297 +     1.72020929589579 *
+133                NumOfProducts ;
+134        END;
+135        *** *************************;
+136        *** Writing the Node H1 ;
+137        *** *************************;
+138        IF _DM_BAD EQ 0 THEN DO;
+139           H11  =    -0.71664347354229 * S_Age_Zscore  +     0.02082585197224 *
+140                S_CountrySpain  +    -0.16408245331366 * S_EstimatedSal_Zscore
+141                  +    -0.03085431918445 * S_GenderFemale  +     0.09978786102725 *
+142                S_HasCreditCardNo  +     0.42999994088264 * S_IsActiveMemberNo
+143                  +    -2.54418130750709 * S_NumOfProducts ;
+144           H12  =    -0.30771718442849 * S_Age_Zscore  +     0.16897714290138 *
+145                S_CountrySpain  +    -0.11012870811229 * S_EstimatedSal_Zscore
+146                  +     0.11689299599059 * S_GenderFemale  +     0.13057370727213 *
+147                S_HasCreditCardNo  +    -0.62266427263493 * S_IsActiveMemberNo
+148                  +     1.01224671133994 * S_NumOfProducts ;
+149           H13  =    -1.28048790326506 * S_Age_Zscore  +     0.97388280256631 *
+150                S_CountrySpain  +     -0.8380818336472 * S_EstimatedSal_Zscore
+151                  +     0.62525532564768 * S_GenderFemale  +    -0.01135632230573 *
+152                S_HasCreditCardNo  +     0.96730908991183 * S_IsActiveMemberNo
+153                  +     -0.9562519665766 * S_NumOfProducts ;
+154           H14  =     1.09516600333059 * S_Age_Zscore  +    -0.45969961734479 *
+155                S_CountrySpain  +     0.83780739956718 * S_EstimatedSal_Zscore
+156                  +     0.11632377022107 * S_GenderFemale  +     0.43730931130838 *
+157                S_HasCreditCardNo  +     -1.0055252405879 * S_IsActiveMemberNo
+158                  +    -0.71687466686388 * S_NumOfProducts ;
+159           H15  =    -1.01837408165083 * S_Age_Zscore  +     0.07338947994978 *
+160                S_CountrySpain  +     0.12019990583006 * S_EstimatedSal_Zscore
+161                  +     0.07624759104505 * S_GenderFemale  +     0.01771719658967 *
+162                S_HasCreditCardNo  +     0.12822782407198 * S_IsActiveMemberNo
+163                  +    -0.08155273326944 * S_NumOfProducts ;
+164           H16  =    -0.07956717553368 * S_Age_Zscore  +    -0.07861879461781 *
+165                S_CountrySpain  +     -0.0651138120323 * S_EstimatedSal_Zscore
+166                  +    -0.16446292078835 * S_GenderFemale  +      -0.124613333726 *
+167                S_HasCreditCardNo  +    -0.96966690687134 * S_IsActiveMemberNo
+168                  +    -0.43431361497963 * S_NumOfProducts ;
+169           H17  =     0.88306049852399 * S_Age_Zscore  +     0.05397589553663 *
+170                S_CountrySpain  +     -0.2865299852198 * S_EstimatedSal_Zscore
+171                  +    -0.72121322084594 * S_GenderFemale  +    -0.17491069706417 *
+172                S_HasCreditCardNo  +     2.06126541005056 * S_IsActiveMemberNo
+173                  +     -0.5283578443334 * S_NumOfProducts ;
+174           H18  =    -1.32324793675974 * S_Age_Zscore  +    -0.71149672826928 *
+175                S_CountrySpain  +     0.90060440143191 * S_EstimatedSal_Zscore
+176                  +     0.13880767734573 * S_GenderFemale  +      -0.796651590728 *
+177                S_HasCreditCardNo  +    -0.98040861338671 * S_IsActiveMemberNo
+178                  +    -0.18556141755479 * S_NumOfProducts ;
+179           H11  =    -0.50273458897886 + H11 ;
+180           H12  =    -1.66240849092297 + H12 ;
+181           H13  =     -0.5253375938445 + H13 ;
+182           H14  =     0.92277572510213 + H14 ;
+183           H15  =     0.48472119485229 + H15 ;
+184           H16  =     0.81753210571317 + H16 ;
+185           H17  =     1.58551112819418 + H17 ;
+186           H18  =     1.08798825212916 + H18 ;
+187           H11  = TANH(H11 );
+188           H12  = TANH(H12 );
+189           H13  = TANH(H13 );
+190           H14  = TANH(H14 );
+191           H15  = TANH(H15 );
+192           H16  = TANH(H16 );
+193           H17  = TANH(H17 );
+194           H18  = TANH(H18 );
+195        END;
+196        ELSE DO;
+197           H11  = .;
+198           H12  = .;
+199           H13  = .;
+200           H14  = .;
+201           H15  = .;
+202           H16  = .;
+203           H17  = .;
+204           H18  = .;
+205        END;
+206        *** *************************;
+207        *** Writing the Node Churned ;
+208        *** *************************;
+209        IF _DM_BAD EQ 0 THEN DO;
+210           P_ChurnedYes  =     2.53421924508816 * H11  +     2.07345424375637 * H12
+211                  +    -0.48564432462057 * H13  +    -0.70675506598556 * H14
+212                  +    -3.24974798800237 * H15  +    -3.19911530582397 * H16
+213                  +    -1.09357606138052 * H17  +     0.71767835440297 * H18 ;
+214           P_ChurnedYes  =     2.45024576350668 + P_ChurnedYes ;
+215           P_ChurnedNo  = 0;
+216           _MAX_ = MAX (P_ChurnedYes , P_ChurnedNo );
+217           _SUM_ = 0.;
+218           P_ChurnedYes  = EXP(P_ChurnedYes  - _MAX_);
+219           _SUM_ = _SUM_ + P_ChurnedYes ;
+220           P_ChurnedNo  = EXP(P_ChurnedNo  - _MAX_);
+221           _SUM_ = _SUM_ + P_ChurnedNo ;
+222           P_ChurnedYes  = P_ChurnedYes  / _SUM_;
+223           P_ChurnedNo  = P_ChurnedNo  / _SUM_;
+224        END;
+225        ELSE DO;
+226           P_ChurnedYes  = .;
+227           P_ChurnedNo  = .;
+228        END;
+229        IF _DM_BAD EQ 1 THEN DO;
+230           P_ChurnedYes  =     0.20360393832435;
+231           P_ChurnedNo  =     0.79639606167564;
+232        END;
+233        *** *************************;
+234        *** Writing the I_Churned  AND U_Churned ;
+235        *** *************************;
+236        _MAXP_ = P_ChurnedYes ;
+237        I_Churned  = "YES" ;
+238        U_Churned  = "Yes" ;
+239        IF( _MAXP_ LT P_ChurnedNo  ) THEN DO;
+240           _MAXP_ = P_ChurnedNo ;
+241           I_Churned  = "NO " ;
+242           U_Churned  = "No " ;
+243        END;
+244        ********************************;
+245        *** End Scoring Code for Neural;
+246        ********************************;
+247
+248        run;
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      234:32
+
+NOTE: There were 10 observations read from the data set WORK.MOCK.
+NOTE: The data set WORK.SCORED has 10 observations and 28 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+249
+250        proc print data=work.scored noobs;
+251          var Churned Age_Zscore P_ChurnedYes P_ChurnedNo I_Churned;
+252        run;
+
+NOTE: There were 10 observations read from the data set WORK.SCORED.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

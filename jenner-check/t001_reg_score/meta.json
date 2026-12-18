@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_reg_score",
+  "source_file": "Workspaces/EMWS1/Reg/EMPUBLISHSCORE.sas",
+  "source_blob_sha": "242ec797ab506ab8dd4a28704996d77e8bc69088",
+  "source_commit": "12ff6d6e565b85d089a827b8332cc23bd03e602b",
+  "notes": "Enterprise Miner generated scoring code, included verbatim inside a DATA step reading 10 mock rows shaped like the node's inputs; mock data and a PROC PRINT wrapper added, no logic edits."
+}
